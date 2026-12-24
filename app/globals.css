@@ -430,3 +430,38 @@ html[data-platform="win32"] .tab-bar {
   outline: 2px solid var(--ink-900);
   outline-offset: 1px;
 }
+
+
+/* PDF text layer — invisible selectable text positioned over the canvas */
+.pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.pdf-text-layer-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pdf-text-layer span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  color: transparent;
+  background: transparent;
+  white-space: pre;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  transform-origin: 0 0;
+  font-family: "Times New Roman", Georgia, "Microsoft YaHei", serif;
+}
+.pdf-text-layer span::selection {
+  background: rgba(59, 130, 246, 0.32);
+  color: transparent;
+}
