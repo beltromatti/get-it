@@ -1,0 +1,467 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Bind Tailwind's `dark:` variant to our `.dark` class (set on <html> by the
+   theme system) instead of the OS `prefers-color-scheme` default. Most of the
+   theme is driven by the CSS variables below; `dark:` is used sparingly to
+   re-tone the few semantic status pills (error/warn/success) whose light
+   pastel classes must stay exactly as-is. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────────────────────────────────────────────
+   Get It. design system — clean, white-on-white, Reflect-grade.
+   No gradients, no paper grain, no warm casts. Pure ink-on-paper.
+   ─────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Surfaces */
+  --surface-canvas: #f6f5f2;       /* outer chrome (top bar strip) */
+  --surface-raised: #ffffff;       /* main content + cards */
+  --surface-sunken: #f3f2ef;       /* hovers, gentle wells */
+  --surface-overlay: rgba(255, 255, 255, 0.85);
+
+  /* Borders */
+  --border-subtle: #ececea;
+  --border-default: #e3e2df;
+  --border-strong: #cdccc8;
+
+  /* Ink (text) */
+  --ink-900: #111113;
+  --ink-700: #2a2a2d;
+  --ink-500: #6a6a6e;
+  --ink-400: #8c8c90;
+  --ink-300: #b6b6ba;
+
+  /* Single accent — calm indigo (the only saturated color in the chrome) */
+  --accent-50:  #eef0ff;
+  --accent-100: #dfe3ff;
+  --accent-500: #4f5ae0;
+  --accent-600: #4048cf;
+  --accent-700: #333aa6;
+
+  /* Tag swatches — soft pastel pills (used only on PDF tags + concept dots) */
+  --tag-rose-bg: #fde8ec;     --tag-rose-fg: #9f1f3a;     --tag-rose-ring: #f5cdd5;
+  --tag-amber-bg: #fdedd2;    --tag-amber-fg: #92580a;    --tag-amber-ring: #f4d6a3;
+  --tag-emerald-bg: #d9efe2;  --tag-emerald-fg: #0f6a47;  --tag-emerald-ring: #b7dec8;
+  --tag-violet-bg: #eae4fb;   --tag-violet-fg: #4b2db4;   --tag-violet-ring: #cfc4f1;
+  --tag-sky-bg: #d9e9f9;      --tag-sky-fg: #1c4f87;      --tag-sky-ring: #b6d3ee;
+
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-900);
+
+  /* Buttons */
+  --button-primary-bg: #111113;
+  --button-primary-hover: #000000;
+
+  /* Feedback colors (correct/wrong indicators) */
+  --feedback-correct-bg: #d1fae5;
+  --feedback-correct-border: #6ee7b7;
+  --feedback-correct-text: #064e3b;
+  --feedback-correct-icon: #059669;
+  --feedback-wrong-bg: #ffe4e6;
+  --feedback-wrong-border: #fda4af;
+  --feedback-wrong-text: #881337;
+  --feedback-wrong-icon: #e11d48;
+
+  /* Shadow tokens — opaque so they can be overridden per theme */
+  --shadow-popover: 0 8px 24px rgba(17, 17, 19, 0.08);
+  --shadow-modal: 0 24px 64px rgba(17, 17, 19, 0.18);
+  --shadow-nav: 0 2px 8px rgba(17, 17, 19, 0.06);
+  --shadow-tooltip: 0 8px 24px rgba(17, 17, 19, 0.10);
+  --shadow-tag-hover: 0 1px 4px rgba(17, 17, 19, 0.08);
+  --shadow-viz-icon: 0 2px 8px rgba(17, 17, 19, 0.08);
+  --shadow-banner: 0 8px 24px rgba(17, 17, 19, 0.08);
+}
+
+/* ── Dark theme ─────────────────────────────────────────────── */
+
+html.dark {
+  color-scheme: dark;
+
+  --surface-canvas: #0a0a0d;
+  --surface-raised: #16161b;
+  --surface-sunken: #1f1f25;
+  --surface-overlay: rgba(22, 22, 27, 0.92);
+
+  --border-subtle: #26262e;
+  --border-default: #32323a;
+  --border-strong: #42424a;
+
+  --ink-900: #eeeef2;
+  --ink-700: #c8c8d0;
+  --ink-500: #888894;
+  --ink-400: #686874;
+  --ink-300: #484854;
+
+  --accent-50:  #181838;
+  --accent-100: #222255;
+  --accent-500: #7e8cff;
+  --accent-600: #6a78e8;
+  --accent-700: #909cff;
+
+  --tag-rose-bg: #5c2834;    --tag-rose-fg: #f5a8b8;    --tag-rose-ring: #7a3848;
+  --tag-amber-bg: #5c3d1a;   --tag-amber-fg: #f5c87a;   --tag-amber-ring: #7a5528;
+  --tag-emerald-bg: #1a3d2e; --tag-emerald-fg: #6ad4a8;  --tag-emerald-ring: #285540;
+  --tag-violet-bg: #2e1a4a;  --tag-violet-fg: #b8a0f0;  --tag-violet-ring: #4a2870;
+  --tag-sky-bg: #1a2e4a;     --tag-sky-fg: #80b8f0;     --tag-sky-ring: #284a70;
+
+  --button-primary-bg: #383840;
+  --button-primary-hover: #4e4e58;
+
+  --feedback-correct-bg: #064e3b;
+  --feedback-correct-border: #059669;
+  --feedback-correct-text: #a7f3d0;
+  --feedback-correct-icon: #34d399;
+  --feedback-wrong-bg: #4c0519;
+  --feedback-wrong-border: #be123c;
+  --feedback-wrong-text: #fecdd3;
+  --feedback-wrong-icon: #fb7185;
+
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --shadow-nav: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-tooltip: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-tag-hover: 0 1px 4px rgba(0, 0, 0, 0.5);
+  --shadow-viz-icon: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-banner: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  --background: var(--surface-canvas);
+  --foreground: var(--ink-900);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--surface-canvas);
+  color: var(--ink-900);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Never let the page scroll horizontally. Content must fit the
+     viewport — narrow children that would push past the edge get
+     clipped at the body, individual scrollable regions still scroll
+     vertically as set by their own classes. */
+  overflow-x: hidden;
+}
+
+/* Scrollbars — neutral, almost invisible */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-900) 12%, transparent);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ink-900) 22%, transparent); background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Components ─────────────────────────────────────────────── */
+
+/* Plain card on white */
+.surface-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+/* Reflect-style top-bar tab (browser-tab look, not button).
+   Doubles as the Electron window's drag region — children that are
+   interactive opt back out via `-webkit-app-region: no-drag` below. */
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px 0 8px;
+  background: var(--surface-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  -webkit-app-region: drag;
+  app-region: drag;
+  user-select: none;
+}
+/* macOS: traffic-light buttons (close / min / max) float over the
+   top-left of the window thanks to titleBarStyle=hiddenInset. Push
+   the tab-bar's leading content past them so they don't overlap the
+   Back chip / Upload tab. */
+html[data-platform="darwin"] .tab-bar {
+  padding-left: 78px;
+}
+/* Windows: titleBarOverlay paints minimise/maximise/close on the
+   top-right inside our chrome. Reserve a strip so the Settings /
+   Account icons aren't covered. */
+html[data-platform="win32"] .tab-bar {
+  padding-right: 140px;
+}
+
+/* Everything interactive inside the tab-bar opts out of the drag
+   region — buttons, links, the cog popover etc. all need pointer
+   events. Keep this rule broad so a new child component dropped
+   into the bar doesn't accidentally become un-clickable. */
+.tab-bar a,
+.tab-bar button,
+.tab-bar input,
+.tab-bar [role="button"],
+.tab-bar .viz-tooltip-anchor {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+.tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-500);
+  border-radius: 8px 8px 0 0;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: color 120ms ease, background 120ms ease;
+}
+.tab-item:hover { color: var(--ink-900); }
+.tab-item[data-active="true"] {
+  background: var(--surface-raised);
+  color: var(--ink-900);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  margin-bottom: 4px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  box-shadow: 0 1px 0 rgba(17, 17, 19, 0.02);
+}
+/* "Fused" variant — landing page: classic browser-tab look. The bar keeps
+   its canvas color so the active tab pops as a white card whose bottom
+   edge merges into the white content sheet below. */
+.tab-bar--fused .tab-item[data-active="true"] {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-bottom-color: var(--surface-raised);
+  border-radius: 8px 8px 0 0;
+  margin-bottom: -1px;
+  padding-top: 7px;
+  padding-bottom: 8px;
+  box-shadow: none;
+}
+.tab-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--ink-500);
+  cursor: pointer;
+}
+.tab-icon-btn:hover { background: var(--surface-sunken); color: var(--ink-900); }
+
+/* "Note" / "Collections" inline label chip (matches mockup) */
+.chip-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--accent-700);
+  background: var(--accent-50);
+  border: 1px solid var(--accent-100);
+}
+.chip-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-500);
+}
+.chip-plain:hover { color: var(--ink-900); background: var(--surface-sunken); }
+
+.viz-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--viz-fg);
+  background: var(--viz-bg);
+  border: 1px solid var(--viz-ring);
+}
+
+.viz-legend-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--viz-fg);
+  background: var(--viz-bg);
+  border: 1px solid var(--viz-ring);
+  outline: none;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.viz-legend-icon:hover,
+.viz-legend-icon:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-viz-icon);
+}
+.viz-tooltip {
+  visibility: hidden;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  z-index: 50;
+  max-width: min(220px, 70vw);
+  width: max-content;
+  transform: translate(-50%, -2px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-overlay);
+  backdrop-filter: blur(4px);
+  box-shadow: var(--shadow-tooltip);
+  color: var(--ink-900);
+  opacity: 0;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms ease;
+}
+/* Bridge gap so mouse doesn't lose hover */
+.viz-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 0;
+  right: 0;
+  height: 7px;
+}
+.viz-tooltip-anchor:hover .viz-tooltip,
+.viz-tooltip-anchor:focus-visible .viz-tooltip,
+.viz-tooltip-anchor:focus-within .viz-tooltip {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* PDF tag pill — soft pastel inline marker */
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border: 1px solid var(--viz-ring, var(--border-default));
+  color: var(--viz-fg, var(--ink-900));
+  background: var(--viz-bg, var(--surface-raised));
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.tag-pill-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-pill:hover:not([aria-disabled="true"]) {
+  transform: translateY(-0.5px);
+  box-shadow: var(--shadow-tag-hover);
+}
+.tag-pill[aria-disabled="true"] {
+  cursor: wait;
+  opacity: 0.75;
+}
+/* Detected but not yet generated — keeps the full type colour + icon (a not-
+   yet-rendered tag should look just as good as a ready one), clickable to
+   generate its visualization. */
+.tag-pill[data-state="idle"] {
+  cursor: pointer;
+}
+/* Generated and ready to view — a subtle emerald ring reads as "ready, click
+   to open". The 1px white separator keeps the ring legible even on the
+   emerald-toned "Source" tag. Type colour and icon are left untouched. */
+.tag-pill[data-state="ready"] {
+  box-shadow: 0 0 0 1px #fff, 0 0 0 2.5px #059669;
+}
+.tag-pill[data-state="ready"]:hover:not([aria-disabled="true"]) {
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 0 2.5px #059669,
+    0 1px 4px rgba(17, 17, 19, 0.08);
+}
+/* Generation or render failed — a dark red ring signals the failure;
+   clicking re-selects the tag so the user can retry from the right pane. */
+.tag-pill[data-state="error"] {
+  box-shadow: 0 0 0 1px #fff, 0 0 0 2.5px #991b1b;
+}
+.tag-pill[data-state="error"]:hover:not([aria-disabled="true"]) {
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 0 2.5px #991b1b,
+    0 1px 4px rgba(17, 17, 19, 0.08);
+}
+.tag-pill[data-active="true"] {
+  outline: 2px solid var(--ink-900);
+  outline-offset: 1px;
+}
+
+
+/* PDF text layer — invisible selectable text positioned over the canvas */
+.pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.pdf-text-layer-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pdf-text-layer span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  color: transparent;
+  background: transparent;
+  white-space: pre;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  transform-origin: 0 0;
+  font-family: "Times New Roman", Georgia, "Microsoft YaHei", serif;
+}
+.pdf-text-layer span::selection {
+  background: rgba(59, 130, 246, 0.32);
+  color: transparent;
+}

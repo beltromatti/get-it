@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline' 'self'; script-src 'self';" />
+    <title>Get It — Setup</title>
+    <style>
+      :root {
+        --ink-900: #111113;
+        --ink-700: #2c2c33;
+        --ink-500: #5a5a66;
+        --ink-400: #8a8a96;
+        --ink-300: #b4b4bd;
+        --border-subtle: #e6e6ea;
+        --border-strong: #d2d2da;
+        --accent-50: #eef4ff;
+        --accent-100: #d8e4ff;
+        --accent-500: #4a6cf7;
+        --accent-600: #3b5be0;
+        --accent-700: #2f49b7;
+        --surface-raised: #ffffff;
+        --surface-canvas: #fafafb;
+        --emerald-50: #ecfdf5;
+        --emerald-600: #059669;
+        --rose-50: #fff1f2;
+        --rose-600: #e11d48;
+        --amber-50: #fffbeb;
+        --amber-600: #d97706;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+        background: var(--surface-canvas);
+        color: var(--ink-900);
+        font-size: 14px;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 28px 32px 8px;
+      }
+      header h1 {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0 0 6px;
+        letter-spacing: -0.01em;
+      }
+      header p {
+        color: var(--ink-500);
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      main {
+        flex: 1;
+        padding: 18px 32px;
+        overflow: auto;
+      }
+      .step {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding: 16px;
+        border: 1px solid var(--border-subtle);
+        background: var(--surface-raised);
+        border-radius: 12px;
+        margin-bottom: 10px;
+      }
+      .step + .step { margin-top: 4px; }
+      /* The HTML `hidden` attribute applies `display: none` via the UA
+         stylesheet, but `.step { display: flex }` wins on specificity and
+         keeps a "hidden" step rendered as a flex container. Restore the
+         intent so the renderer's `el.hidden = true` actually hides it. */
+      .step[hidden] { display: none; }
+      .step.active {
+        border-color: var(--accent-100);
+        box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.07);
+      }
+      .step.done {
+        background: var(--emerald-50);
+        border-color: rgba(5, 150, 105, 0.25);
+      }
+      .step.error {
+        background: var(--rose-50);
+        border-color: rgba(225, 29, 72, 0.25);
+      }
+      .step-marker {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--accent-50);
+        color: var(--accent-600);
+        font-weight: 600;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .step.done .step-marker {
+        background: var(--emerald-50);
+        color: var(--emerald-600);
+      }
+      .step.error .step-marker {
+        background: var(--rose-50);
+        color: var(--rose-600);
+      }
+      .step h2 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 4px;
+      }
+      .step p {
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--ink-500);
+        margin: 0 0 8px;
+      }
+      .step .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .btn {
+        appearance: none;
+        border: 0;
+        font: inherit;
+        padding: 7px 14px;
+        border-radius: 7px;
+        background: var(--accent-600);
+        color: white;
+        font-weight: 600;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: background 0.12s ease;
+      }
+      .btn:hover:not(:disabled) {
+        background: var(--accent-700);
+      }
+      .btn.secondary {
+        background: white;
+        color: var(--ink-900);
+        border: 1px solid var(--border-strong);
+      }
+      .btn.secondary:hover:not(:disabled) {
+        background: var(--surface-canvas);
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .muted {
+        color: var(--ink-400);
+        font-size: 11.5px;
+      }
+      .ok {
+        color: var(--emerald-600);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .err {
+        color: var(--rose-600);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--border-strong);
+        border-top-color: var(--accent-600);
+        border-radius: 999px;
+        animation: spin 0.8s linear infinite;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .url-fallback {
+        word-break: break-all;
+        background: var(--surface-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-size: 11px;
+        color: var(--ink-700);
+        margin-top: 6px;
+      }
+      footer {
+        padding: 16px 32px 24px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Almost there</h1>
+      <p id="header-blurb">Select your preferred AI provider to power Get It.'s agents. Your study data never leaves this Mac/PC.</p>
+    </header>
+
+    <main>
+      <div class="step active" id="step-provider">
+        <div class="step-marker" id="step-provider-marker">1</div>
+        <div style="min-width: 0; flex: 1;">
+          <h2>Choose your AI Provider</h2>
+          <p id="provider-desc">Select which backend you want to use. You can change this later.</p>
+          <div class="controls" style="margin-bottom: 8px; flex-direction: column; align-items: flex-start;">
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="radio" name="provider" value="codex" checked> Codex CLI (OpenAI / ChatGPT)
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="radio" name="provider" value="gemini"> Gemini CLI
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="radio" name="provider" value="claude"> Claude Code (Anthropic)
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px;">
+              <input type="radio" name="provider" value="pi"> Bring Your Own Key (BYOK)
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" id="step-install" hidden>
+        <div class="step-marker" id="step-install-marker">1</div>
+        <div style="min-width: 0; flex: 1;">
+          <h2>Codex CLI</h2>
+          <p id="install-desc">Checking…</p>
+          <div class="controls">
+            <button class="btn" id="btn-install" disabled>Install</button>
+            <span id="install-status" class="muted"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" id="step-login">
+        <div class="step-marker" id="step-login-marker">2</div>
+        <div style="min-width: 0; flex: 1;">
+          <h2>Sign in with ChatGPT or OpenAI</h2>
+          <p id="login-desc">A browser window will open to authenticate. The same login is used by Codex itself.</p>
+          <div class="controls">
+            <button class="btn" id="btn-login" disabled>Sign in</button>
+            <span id="login-status" class="muted"></span>
+          </div>
+          <div id="api-key-box" hidden style="margin-top: 8px;">
+            <input
+              type="password"
+              id="api-key-input"
+              placeholder="Paste your API key"
+              autocomplete="off"
+              spellcheck="false"
+              style="width: 100%; padding: 8px 10px; box-sizing: border-box;"
+            />
+            <p id="key-help" class="muted" hidden style="margin-top: 6px;">
+              No key yet? <a id="key-link" href="#" target="_blank" rel="noreferrer">Get a free API key</a>.
+            </p>
+          </div>
+          <div id="byok-box" hidden style="margin-top: 8px; display: none; flex-direction: column; gap: 6px;">
+            <select id="byok-preset" style="width: 100%; padding: 8px 10px; box-sizing: border-box;">
+              <option value="ollama">Ollama (local, no key)</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="custom">Custom endpoint</option>
+            </select>
+            <input id="byok-url" type="text" placeholder="API base URL" autocomplete="off" spellcheck="false" style="width: 100%; padding: 8px 10px; box-sizing: border-box;" />
+            <input id="byok-key" type="password" placeholder="API key" autocomplete="off" spellcheck="false" style="width: 100%; padding: 8px 10px; box-sizing: border-box;" />
+            <input id="byok-model" type="text" placeholder="Model id (e.g. llama3.2)" autocomplete="off" spellcheck="false" style="width: 100%; padding: 8px 10px; box-sizing: border-box;" />
+          </div>
+          <div id="code-box" hidden style="margin-top: 8px;">
+            <input
+              type="text"
+              id="code-input"
+              placeholder="Paste the code from your browser (if asked)"
+              autocomplete="off"
+              spellcheck="false"
+              style="width: 100%; padding: 8px 10px; box-sizing: border-box;"
+            />
+            <div style="margin-top: 6px;">
+              <button class="btn secondary" id="btn-submit-code" style="padding: 4px 10px; font-size: 11px;">Submit code</button>
+            </div>
+          </div>
+          <div id="auth-url-box" class="url-fallback" hidden>
+            <strong>Browser didn't open?</strong> Visit:<br />
+            <span id="auth-url"></span>
+            <div style="margin-top: 4px;">
+              <button class="btn secondary" id="btn-open-url" style="padding: 4px 10px; font-size: 11px;">Open in browser</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <span class="muted" id="platform-info"></span>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn secondary" id="btn-cancel">Cancel</button>
+        <button class="btn" id="btn-finish" disabled>Continue</button>
+      </div>
+    </footer>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
