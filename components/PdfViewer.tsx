@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import {
   Loader2,
@@ -13,6 +13,7 @@ import type { VizType } from "@/lib/schemas";
 import { VIZ_TYPE_META, vizTypeStyle } from "@/components/Visualizer/viz-meta";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
+import SelectionTranslator from "@/components/SelectionTranslator";
 
 if (typeof window !== "undefined") {
   GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
@@ -206,6 +207,7 @@ export default function PdfViewer({
 
   return (
     <div className="relative h-full">
+      <SelectionTranslator />
       <div ref={scrollRef} className="relative flex h-full flex-col overflow-y-auto bg-[var(--surface-raised)]">
           {detecting && (
           <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--surface-raised)]/90 px-4 py-2 text-[12px] text-[var(--ink-500)] backdrop-blur">
@@ -351,6 +353,27 @@ export default function PdfViewer({
   );
 }
 
+type PdfTextItem = { str: string; eol: boolean; style: CSSProperties };
+
+const TEXT_LAYER_FONT = '"Times New Roman", Georgia, "Microsoft YaHei", serif';
+/** Baseline offset of the fallback font as a fraction of its size. */
+const TEXT_ASCENT = 0.84;
+let measureCtx: CanvasRenderingContext2D | null = null;
+
+function fitScale(str: string, fontSize: number, targetWidth: number): number {
+  try {
+    if (!measureCtx) measureCtx = document.createElement("canvas").getContext("2d");
+    if (!measureCtx) return 1;
+    measureCtx.font = fontSize + "px " + TEXT_LAYER_FONT;
+    const measured = measureCtx.measureText(str).width;
+    if (!measured || !targetWidth) return 1;
+    const ratio = targetWidth / measured;
+    return ratio > 0.25 && ratio < 4 ? ratio : 1;
+  } catch {
+    return 1;
+  }
+}
+
 function PdfPage({
   pdfDoc,
   pageNumber,
@@ -371,6 +394,66 @@ function PdfPage({
   onTagClick: (id: string) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [textData, setTextData] = useState<{ doc: PDFDocumentProxy | null; page: number; items: PdfTextItem[] }>({
+    doc: null,
+    page: 0,
+    items: [],
+  });
+
+  // Invisible, selectable text aligned with the canvas (selection, copy, translation).
+  useEffect(() => {
+    if (!pdfDoc) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const page = await pdfDoc.getPage(pageNumber);
+        const content = await page.getTextContent();
+        const v = page.getViewport({ scale: 1 }).transform;
+        if (cancelled) return;
+        const items: PdfTextItem[] = [];
+        for (const raw of content.items) {
+          if (!("str" in raw)) continue;
+          const str = raw.str;
+          if (!str || (!str.trim() && !(raw.width > 0))) {
+            if (raw.hasEOL && items.length) items[items.length - 1].eol = true;
+            continue;
+          }
+          const [a, b, c, d, e, f] = raw.transform;
+          // Compose viewport * text matrix so page/item rotation, skew and scaling stay aligned.
+          const t0 = v[0] * a + v[2] * b;
+          const t1 = v[1] * a + v[3] * b;
+          const t2 = v[0] * c + v[2] * d;
+          const t3 = v[1] * c + v[3] * d;
+          const t4 = v[0] * e + v[2] * f + v[4];
+          const t5 = v[1] * e + v[3] * f + v[5];
+          const fontHeight = Math.hypot(t2, t3) || raw.height || Math.abs(d) || 10;
+          const baseline = Math.hypot(t0, t1) || fontHeight;
+          const width = raw.width || 0;
+          const fit = str.trim() && width ? fitScale(str, fontHeight, (width * fontHeight) / baseline) : 1;
+          const k = 1 / fontHeight;
+          const matrix = [t0 * k, t1 * k, -t2 * k, -t3 * k, t4 + t2 * TEXT_ASCENT, t5 + t3 * TEXT_ASCENT]
+            .map((n) => Number(n.toFixed(4)))
+            .join(",");
+          items.push({
+            str,
+            eol: !!raw.hasEOL,
+            style: {
+              fontSize: fontHeight,
+              lineHeight: fontHeight + "px",
+              height: fontHeight,
+              transform: "matrix(" + matrix + ")" + (fit !== 1 ? " scaleX(" + fit + ")" : ""),
+            },
+          });
+        }
+        setTextData({ doc: pdfDoc, page: pageNumber, items });
+      } catch {
+        /* text layer is optional */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pdfDoc, pageNumber]);
 
   useEffect(() => {
     if (!pdfDoc || !scale || !canvasRef.current) return;
@@ -408,6 +491,9 @@ function PdfPage({
     };
   }, [pdfDoc, pageNumber, scale]);
 
+  // Only render spans that belong to the current document/page (never stale text).
+  const textItems = textData.doc === pdfDoc && textData.page === pageNumber ? textData.items : [];
+
   return (
     <div
       data-page={pageNumber - 1}
@@ -418,6 +504,19 @@ function PdfPage({
       }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+      {/* Transparent text layer: native selection/copy + selection translation */}
+      <div className="pdf-text-layer">
+        <div
+          className="pdf-text-layer-inner"
+          style={{ width: pdfWidth, height: pdfHeight, transform: "scale(" + scale + ")" }}
+        >
+          {textItems.map((it, i) => (
+            <span key={i} style={it.style}>
+              {it.str + (it.eol ? "\n" : "")}
+            </span>
+          ))}
+        </div>
+      </div>
       {/* Tag overlay layer */}
       <div className="pointer-events-none absolute inset-0">
         {tags.map((t) => (
